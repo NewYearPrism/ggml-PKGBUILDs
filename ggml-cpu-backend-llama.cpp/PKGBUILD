@@ -1,9 +1,9 @@
 # Maintainer: NewYearPrism
 
-_llama_cpp_version=12522
-_llama_cpp_sha256sum=adaa6829f2075bd28b0b048b02004e66134273c6861b3e32e4ce533022a63f5f
-_ggml_version=1.0.0
-_ggml_sha256sum=27de4df871da091112a1e4ea0e13be70f364af5da666c1246fb26fde2b21fac0
+_llama_cpp_version=13085
+_llama_cpp_sha256sum=60a11443aaa4a90f9fb4b5c370fd33b55ffd50e6bff9ba3bde7fc131be23803e
+_ggml_version=1.2.0
+_ggml_sha256sum=ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42
 pkgname=ggml-cpu-backend-llama.cpp
 pkgver=0.0.0.b${_llama_cpp_version}
 pkgrel=1
