@@ -58,7 +58,7 @@ build() {
 
   CFLAGS+=" ${_prefix_map}"
   CXXFLAGS+=" ${_prefix_map}"
-  HIPFLAGS="-mllvm"
+  HIPFLAGS=""
   HIPFLAGS+=" ${_prefix_map}"
 
   local _cmake_options=(
