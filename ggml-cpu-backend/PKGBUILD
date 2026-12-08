@@ -1,7 +1,7 @@
 # Maintainer: NewYearPrism
 
-_ggml_version=1.0.0
-_ggml_sha256sum=27de4df871da091112a1e4ea0e13be70f364af5da666c1246fb26fde2b21fac0
+_ggml_version=1.2.0
+_ggml_sha256sum=ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42
 pkgname=ggml-cpu-backend
 pkgver=${_ggml_version}
 pkgrel=1
