@@ -46,7 +46,7 @@ build() {
   
   CFLAGS+=" ${_prefix_map}"
   CXXFLAGS+=" ${_prefix_map}"
-  HIPFLAGS="-mllvm --amdgpu-unroll-threshold-local=600"
+  HIPFLAGS="-mllvm"
   HIPFLAGS+=" ${_prefix_map}"
 
   local _cmake_options=(
