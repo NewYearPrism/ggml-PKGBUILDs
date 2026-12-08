@@ -1,19 +1,19 @@
 {
   "llama_cpp": {
-    "version": "12522",
-    "sha256sum": "adaa6829f2075bd28b0b048b02004e66134273c6861b3e32e4ce533022a63f5f"
+    "version": "13085",
+    "sha256sum": "60a11443aaa4a90f9fb4b5c370fd33b55ffd50e6bff9ba3bde7fc131be23803e"
   },
   "ggml": {
-    "version": "1.0.0",
-    "sha256sum": "27de4df871da091112a1e4ea0e13be70f364af5da666c1246fb26fde2b21fac0"
+    "version": "1.2.0",
+    "sha256sum": "ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42"
   },
   "stable_diffusion_cpp": {
-    "tag": "master-1106-532d2c1",
-    "version": "1106",
-    "sha256sum": "339886c28d9cb39cc1bb54feafce0d1b78f75a05921c4b33dc2687df4f1c8b16"
+    "tag": "master-1204-682da3a",
+    "version": "1204",
+    "sha256sum": "8cb1dc74a8a78b35138a362ec7a4c40e028487d908d70b269af07ee4bc469927"
   },
   "sdcpp_webui": {
-    "commit": "c870e1cf791d51f5ca9732ebfe0fd014b220d431",
-    "sha256sum": "e7dd3ba77a217346058a1757a359cae8e77ce71e1677a5f5efb56583560c0cc6"
+    "commit": "0c27f95a38c89bb601d6b1f0d70717a63c48a71e",
+    "sha256sum": "bc72159f3cf087c76b65093094a8f59f51ca97a704208b8e23170bc26606bb5d"
   }
 }
