@@ -1,7 +1,7 @@
 # Maintainer: NewYearPrism
 
-_llama_cpp_version=13085
-_llama_cpp_sha256sum=60a11443aaa4a90f9fb4b5c370fd33b55ffd50e6bff9ba3bde7fc131be23803e
+_llama_cpp_version=13186
+_llama_cpp_sha256sum=8de4483a07439e5208507c98cc7d6a04c64e57ecf41de464b6c28eab49f2cea5
 _ggml_version=1.2.0
 _ggml_sha256sum=ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42
 pkgname=ggml-vulkan-backend-llama.cpp
