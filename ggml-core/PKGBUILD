@@ -1,7 +1,7 @@
 # Maintainer: NewYearPrism
 
-_ggml_version=1.2.0
-_ggml_sha256sum=ed0e3f032e719572b14b420f4c01b16ac3cc38e8164c2ed4e0f7ea126102db42
+_ggml_version=1.3.0
+_ggml_sha256sum=23607509b44d9a6ced6f0ebfbc19505c014a47395e8edd1082b1a9fc61322832
 pkgname=ggml-core
 pkgdesc='Tensor library for machine learning (core runtime)'
 pkgver=${_ggml_version}
