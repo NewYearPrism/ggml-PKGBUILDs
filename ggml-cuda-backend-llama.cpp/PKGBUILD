@@ -19,7 +19,7 @@ conflicts=(
     ggml-cuda-backend
 )
 depends=(
-    "ggml-core-llama.cpp=${pkgver}"
+    ggml-core
     nvidia-utils
     cuda
     nccl

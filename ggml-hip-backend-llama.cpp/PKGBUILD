@@ -19,7 +19,7 @@ conflicts=(
     ggml-hip-backend
 )
 depends=(
-    "ggml-core-llama.cpp=${pkgver}"
+    ggml-core
     glibc
     libgcc
     hip-runtime-amd

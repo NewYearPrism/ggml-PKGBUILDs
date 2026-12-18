@@ -12,7 +12,7 @@ arch=(x86_64 aarch64)
 url='https://github.com/ggml-org/llama.cpp'
 license=('MIT')
 depends=(
-    "ggml-core-llama.cpp=${pkgver}"
+    ggml-core
     glibc
     libstdc++
     libgcc

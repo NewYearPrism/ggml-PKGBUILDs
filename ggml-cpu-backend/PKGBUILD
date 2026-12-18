@@ -10,7 +10,7 @@ arch=(x86_64 aarch64)
 url='https://github.com/ggml-org/ggml'
 license=('MIT')
 depends=(
-    "ggml-core=${pkgver}"
+    ggml-core
     glibc
     libstdc++
     libgcc

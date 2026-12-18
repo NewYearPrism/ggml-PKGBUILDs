@@ -19,7 +19,7 @@ conflicts=(
     ggml-vulkan-backend
 )
 depends=(
-    "ggml-core-llama.cpp=${pkgver}"
+    ggml-core
     glibc
     libstdc++
     libgcc

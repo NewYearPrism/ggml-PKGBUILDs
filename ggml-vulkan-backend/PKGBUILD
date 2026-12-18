@@ -14,7 +14,7 @@ replaces=(
     ggml-vulkan-engine
 )
 depends=(
-    "ggml-core=${pkgver}"
+    ggml-core
     glibc
     libstdc++
     libgcc
