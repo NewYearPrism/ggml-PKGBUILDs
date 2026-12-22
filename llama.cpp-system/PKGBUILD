@@ -1,7 +1,7 @@
 # Maintainer: NewYearPrism
 
-_llama_cpp_version=13468
-_llama_cpp_sha256sum=dcda07664343f5afedd79fa6986c27b555b5c442245adb82162a9c8ad88a2ce2
+_llama_cpp_version=13605
+_llama_cpp_sha256sum=579c259dfa4ac62adf340e929be7fb211d78e18b8c5782310043cf0b13bedab4
 pkgname=llama.cpp-system
 pkgver=0.0.0.b${_llama_cpp_version}
 pkgrel=1
