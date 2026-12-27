@@ -16,5 +16,8 @@
   "sdcpp_webui": {
     "commit": "0a1780f215c4539807c8586264e3f085582d9948",
     "sha256sum": "81ac2302efd6ddb2db75982d438e1892295ec8a6b597903c1f16bc0ff2cf9da2"
+  },
+  "llama_ui": {
+    "sha256sum": "ebe7116450be0fbdd1a9457f23957dccfa9acc45d5a0c7bf0fd30206e6b30783"
   }
 }

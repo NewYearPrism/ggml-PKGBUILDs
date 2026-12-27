@@ -3,6 +3,7 @@
 _llama_cpp_version=13729
 _llama_cpp_semver=1.2.0
 _llama_cpp_sha256sum=2d3a11b872437100111b2fbd6c7e95aa121bd903a0a91c85dd62c7b2dd62051d
+_llama_ui_sha256sum=ebe7116450be0fbdd1a9457f23957dccfa9acc45d5a0c7bf0fd30206e6b30783
 pkgname=llama.cpp-beta
 pkgver=${_llama_cpp_semver}.b${_llama_cpp_version}
 pkgrel=1
@@ -20,8 +21,6 @@ depends=(
 makedepends=(
     cmake
     ninja
-    nodejs
-    npm
 )
 optdepends=(
     'ggml-acceleration: GPU acceleration'
@@ -40,65 +39,78 @@ options=(
     lto
     !debug
 )
-source=("llama.cpp-b${_llama_cpp_version}.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/b${_llama_cpp_version}.tar.gz")
-sha256sums=(${_llama_cpp_sha256sum})
+source=(
+    "llama.cpp-b${_llama_cpp_version}.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/b${_llama_cpp_version}.tar.gz"
+    "llama-ui-b${_llama_cpp_version}.tar.gz::https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b${_llama_cpp_version}/dist.tar.gz"
+)
+sha256sums=(
+    ${_llama_cpp_sha256sum}
+    ${_llama_ui_sha256sum}
+)
+noextract=(llama-ui-b${_llama_cpp_version}.tar.gz)
 
 prepare() {
-  ln -sf "llama.cpp-b${_llama_cpp_version}" llama.cpp
+    ln -sf "llama.cpp-b${_llama_cpp_version}" llama.cpp
+    mkdir -p llama.cpp/ui/apps/chat/dist
+    tar --extract --gzip --file "llama-ui-b${_llama_cpp_version}.tar.gz" -C llama.cpp/ui/apps/chat/dist
+    test -f llama.cpp/ui/apps/chat/dist/index.html || {
+        error "Prebuilt UI assets are missing index.html"
+        return 1
+    }
 }
 
 build() {
-  local _prefix_map="-ffile-prefix-map=${srcdir}/build=. -ffile-prefix-map=${srcdir}=."
-  CFLAGS+=" ${_prefix_map}"
-  CXXFLAGS+=" ${_prefix_map}"
+    local _prefix_map="-ffile-prefix-map=${srcdir}/build=. -ffile-prefix-map=${srcdir}=."
+    CFLAGS+=" ${_prefix_map}"
+    CXXFLAGS+=" ${_prefix_map}"
 
-  local _cmake_options=(
-    -S "llama.cpp"
-    -B build
-    -G Ninja
-    -DCMAKE_BUILD_TYPE=Release
-    -DCMAKE_C_FLAGS="${CFLAGS}"
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS}"
-    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
-    -DCMAKE_SKIP_RPATH=ON
-    -DCMAKE_INSTALL_PREFIX=/usr
-    -DCMAKE_INSTALL_LIBDIR=lib
-    -DBUILD_SHARED_LIBS=ON
-    -Wno-dev
-  )
+    local _cmake_options=(
+        -S "llama.cpp"
+        -B build
+        -G Ninja
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_C_FLAGS="${CFLAGS}"
+        -DCMAKE_CXX_FLAGS="${CXXFLAGS}"
+        -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+        -DCMAKE_SKIP_RPATH=ON
+        -DCMAKE_INSTALL_PREFIX=/usr
+        -DCMAKE_INSTALL_LIBDIR=lib
+        -DBUILD_SHARED_LIBS=ON
+        -Wno-dev
+    )
 
-  _cmake_options+=(
-    -DLLAMA_BUILD_NUMBER="${_llama_cpp_version}"
-    -DLLAMA_ALL_WARNINGS=OFF
-    -DLLAMA_ALL_WARNINGS_3RD_PARTY=OFF
-    -DLLAMA_USE_SYSTEM_GGML=ON
-    -DLLAMA_BUILD_WEBUI=ON
-    -DLLAMA_BUILD_COMMON=ON
-    -DLLAMA_BUILD_TESTS=OFF
-    -DLLAMA_BUILD_EXAMPLES=OFF
-    -DLLAMA_BUILD_TOOLS=ON
-    -DLLAMA_BUILD_SERVER=ON
-    -DLLAMA_BUILD_APP=OFF
-    -DLLAMA_TOOLS_INSTALL=ON
-    -DLLAMA_TESTS_INSTALL=OFF
-    -DLLAMA_OPENSSL=ON
-  )
+    _cmake_options+=(
+        -DLLAMA_BUILD_NUMBER="${_llama_cpp_version}"
+        -DLLAMA_ALL_WARNINGS=OFF
+        -DLLAMA_ALL_WARNINGS_3RD_PARTY=OFF
+        -DLLAMA_USE_SYSTEM_GGML=ON
+        -DLLAMA_BUILD_WEBUI=ON
+        -DLLAMA_BUILD_COMMON=ON
+        -DLLAMA_BUILD_TESTS=OFF
+        -DLLAMA_BUILD_EXAMPLES=OFF
+        -DLLAMA_BUILD_TOOLS=ON
+        -DLLAMA_BUILD_SERVER=ON
+        -DLLAMA_BUILD_APP=OFF
+        -DLLAMA_TOOLS_INSTALL=ON
+        -DLLAMA_TESTS_INSTALL=OFF
+        -DLLAMA_OPENSSL=ON
+    )
 
-  if [[ -n "$LLAMA_CPP_BUILD_EXTRA_ARGS" ]]; then
-    msg2 "Applied custom CMake build args: $LLAMA_CPP_BUILD_EXTRA_ARGS"
-    _cmake_options+=($LLAMA_CPP_BUILD_EXTRA_ARGS)
-  fi
+    if [[ -n "$LLAMA_CPP_BUILD_EXTRA_ARGS" ]]; then
+        msg2 "Applied custom CMake build args: $LLAMA_CPP_BUILD_EXTRA_ARGS"
+        _cmake_options+=($LLAMA_CPP_BUILD_EXTRA_ARGS)
+    fi
 
-  cmake "${_cmake_options[@]}"
+    cmake "${_cmake_options[@]}"
 
-  cmake --build build
+    cmake --build build
 }
 
 package() {
     depends+=(
         ggml-cpu-backend
     )
-  DESTDIR="${pkgdir}" cmake --install build
+    DESTDIR="${pkgdir}" cmake --install build
 
-  install -Dm644 "llama.cpp/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    install -Dm644 "llama.cpp/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

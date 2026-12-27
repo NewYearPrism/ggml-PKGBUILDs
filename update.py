@@ -46,6 +46,12 @@ def check_versions():
     }
 
 
+def sha256_url(url):
+    print(f'Downloading {url}')
+    with urlopen(url, timeout=60) as archive:
+        return hashlib.file_digest(archive, 'sha256').hexdigest()
+
+
 def update_checksums(old, new):
     llama = new['llama_cpp']
     changes = []
@@ -71,9 +77,15 @@ def update_checksums(old, new):
         if field != 'commit':
             ref = 'refs/tags/' + ref
         url = f'https://github.com/{repo}/archive/{ref}.tar.gz'
-        print(f'Downloading {url}')
-        with urlopen(url, timeout=60) as archive:
-            current['sha256sum'] = hashlib.file_digest(archive, 'sha256').hexdigest()
+        current['sha256sum'] = sha256_url(url)
+
+    build = llama['version']
+    ui = old.get('llama_ui', {})
+    if old.get('llama_cpp', {}).get('version') != build or not ui.get('sha256sum'):
+        url = f'https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b{build}/dist.tar.gz'
+        ui = {'sha256sum': sha256_url(url)}
+        changes.append(f'llama-ui b{build}')
+    new['llama_ui'] = ui
     return changes
 
 
