@@ -3,6 +3,11 @@ source = "git"
 git = "https://github.com/ggml-org/llama.cpp.git"
 include_regex = "b\\d+"
 
+["llama.cpp-semver"]
+source = "git"
+git = "https://github.com/ggml-org/llama.cpp.git"
+include_regex = "v\\d+\\.\\d+\\.\\d+"
+
 ["stable-diffusion.cpp"]
 source = "git"
 git = "https://github.com/leejet/stable-diffusion.cpp.git"
