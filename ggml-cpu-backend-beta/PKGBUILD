@@ -4,32 +4,29 @@ _llama_cpp_version=13698
 _llama_cpp_sha256sum=8607d245e02330d30b75684ad87e65fb2217271db923b9ac19685ea87e88e532
 _ggml_version=1.3.0
 _ggml_sha256sum=23607509b44d9a6ced6f0ebfbc19505c014a47395e8edd1082b1a9fc61322832
-pkgname=ggml-core-llama.cpp
-pkgver=0.0.0.b${_llama_cpp_version}
+pkgname=ggml-cpu-backend-beta
+pkgver=${_ggml_version}.b${_llama_cpp_version}
 pkgrel=1
-pkgdesc='Tensor library for machine learning (core runtime, from llama.cpp)'
+pkgdesc='CPU backend for ggml (beta channel)'
 arch=(x86_64 aarch64)
 url='https://github.com/ggml-org/llama.cpp'
 license=('MIT')
 depends=(
+    ggml-core
     glibc
     libstdc++
     libgcc
+    libgomp
 )
 makedepends=(
     cmake
     ninja
-    patch
 )
 provides=(
-    ggml-core
-    libggml
-    ggml
+    ggml-cpu-backend
 )
 conflicts=(
-    ggml-core
-    libggml
-    ggml
+    ggml-cpu-backend
 )
 options=(
     lto
@@ -37,12 +34,10 @@ options=(
 )
 source=(
     "llama.cpp-b${_llama_cpp_version}.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/b${_llama_cpp_version}.tar.gz"
-    ggml-h-ggml-max-name-128.patch
     "ggml-${_ggml_version}.tar.gz::https://github.com/ggml-org/ggml/archive/refs/tags/v${_ggml_version}.tar.gz"
 )
 sha256sums=(
     ${_llama_cpp_sha256sum}
-    b3be0f6368ca8344e52e044f60dc81efb98e646e93ce3fe690f8d8b4750eb27a
     ${_ggml_sha256sum}
 )
 
@@ -50,7 +45,6 @@ prepare() {
   ln -sf "llama.cpp-b${_llama_cpp_version}" llama.cpp
   ln -sf "ggml-${_ggml_version}" ggml
   cp ggml/ggml.pc.in llama.cpp/ggml/ggml.pc.in
-  patch -Np1 -d llama.cpp/ggml -i "$srcdir/ggml-h-ggml-max-name-128.patch"
 }
 
 build() {
@@ -66,6 +60,7 @@ build() {
     -DCMAKE_C_FLAGS="${CFLAGS}"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS}"
     -DCMAKE_SKIP_RPATH=ON
+    -DBUILD_SHARED_LIBS=ON
     -DCMAKE_INSTALL_PREFIX=/usr
     -DCMAKE_INSTALL_LIBDIR=lib
     -Wno-dev
@@ -78,8 +73,6 @@ build() {
     -DGGML_BACKEND_DIR=/usr/lib/ggml/backends
     -DGGML_BUILD_TESTS=OFF
     -DGGML_BUILD_EXAMPLES=OFF
-    -DGGML_CPU=OFF
-    -DGGML_OPENMP=OFF
   )
 
   _cmake_options+=(
@@ -87,18 +80,32 @@ build() {
     -DGGML_LTO=ON
   )
 
-  if [[ -n "$GGML_BUILD_EXTRA_ARGS" ]]; then
-    msg2 "Applied custom CMake build args: $GGML_BUILD_EXTRA_ARGS"
-    _cmake_options+=($GGML_BUILD_EXTRA_ARGS)
+  if [ "$GGML_CPU_ALL_VARIANTS" == 0 ] || [ "$GGML_CPU_ALL_VARIANTS" == off ]; then
+    msg2 "GGML_CPU_ALL_VARIANTS: OFF"
+    _cmake_options+=(
+      -DGGML_CPU=ON
+      -DGGML_CPU_ALL_VARIANTS=OFF
+    )
+  else
+    msg2 "GGML_CPU_ALL_VARIANTS: ON"
+    _cmake_options+=(
+      -DGGML_CPU_ALL_VARIANTS=ON
+    )
+  fi
+
+  if [[ -n "$GGML_CPU_BUILD_EXTRA_ARGS" ]]; then
+    msg2 "Applied custom CMake build args: $GGML_CPU_BUILD_EXTRA_ARGS"
+    _cmake_options+=($GGML_CPU_BUILD_EXTRA_ARGS)
   fi
 
   cmake "${_cmake_options[@]}"
 
-  cmake --build build
+  cmake --build build --target ggml
 }
 
 package() {
-  DESTDIR="${pkgdir}" cmake --install build
-
-  install -Dm644 llama.cpp/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    for lib in build/bin/*; do
+        install -Dm644 $lib "${pkgdir}/usr/lib/ggml/backends/$(basename $lib)"
+    done
+    install -Dm644 "ggml/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

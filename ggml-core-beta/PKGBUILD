@@ -4,32 +4,32 @@ _llama_cpp_version=13698
 _llama_cpp_sha256sum=8607d245e02330d30b75684ad87e65fb2217271db923b9ac19685ea87e88e532
 _ggml_version=1.3.0
 _ggml_sha256sum=23607509b44d9a6ced6f0ebfbc19505c014a47395e8edd1082b1a9fc61322832
-pkgname=ggml-hip-backend-llama.cpp
-pkgver=0.0.0.b${_llama_cpp_version}
+pkgname=ggml-core-beta
+pkgver=${_ggml_version}.b${_llama_cpp_version}
 pkgrel=1
-pkgdesc='HIP/ROCm backend for ggml (from llama.cpp)'
+pkgdesc='Tensor library for machine learning (beta channel)'
 arch=(x86_64 aarch64)
 url='https://github.com/ggml-org/llama.cpp'
 license=('MIT')
-provides=(
-    ggml-hip-backend
-    ggml-acceleration
-)
-conflicts=(
-    ggml-hip-backend
-)
 depends=(
-    ggml-core
     glibc
+    libstdc++
     libgcc
-    hip-runtime-amd
-    hipblas
-    rocblas
 )
 makedepends=(
     cmake
     ninja
-    rocm-hip-sdk
+    patch
+)
+provides=(
+    ggml-core
+    libggml
+    ggml
+)
+conflicts=(
+    ggml-core
+    libggml
+    ggml
 )
 options=(
     lto
@@ -37,10 +37,12 @@ options=(
 )
 source=(
     "llama.cpp-b${_llama_cpp_version}.tar.gz::https://github.com/ggml-org/llama.cpp/archive/refs/tags/b${_llama_cpp_version}.tar.gz"
+    ggml-h-ggml-max-name-128.patch
     "ggml-${_ggml_version}.tar.gz::https://github.com/ggml-org/ggml/archive/refs/tags/v${_ggml_version}.tar.gz"
 )
 sha256sums=(
     ${_llama_cpp_sha256sum}
+    b3be0f6368ca8344e52e044f60dc81efb98e646e93ce3fe690f8d8b4750eb27a
     ${_ggml_sha256sum}
 )
 
@@ -48,18 +50,13 @@ prepare() {
   ln -sf "llama.cpp-b${_llama_cpp_version}" llama.cpp
   ln -sf "ggml-${_ggml_version}" ggml
   cp ggml/ggml.pc.in llama.cpp/ggml/ggml.pc.in
+  patch -Np1 -d llama.cpp/ggml -i "$srcdir/ggml-h-ggml-max-name-128.patch"
 }
 
 build() {
-  export HIP_PATH="$(hipconfig -R)"
-  export HIPCXX="$(hipconfig -l)/clang"
-  export HIP_PLATFORM=amd
   local _prefix_map="-ffile-prefix-map=${srcdir}/build=. -ffile-prefix-map=${srcdir}=."
-
   CFLAGS+=" ${_prefix_map}"
   CXXFLAGS+=" ${_prefix_map}"
-  HIPFLAGS=""
-  HIPFLAGS+=" ${_prefix_map}"
 
   local _cmake_options=(
     -S llama.cpp/ggml
@@ -68,15 +65,11 @@ build() {
     -DCMAKE_BUILD_TYPE=Release
     -DCMAKE_C_FLAGS="${CFLAGS}"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS}"
-    -DCMAKE_HIP_FLAGS="${HIPFLAGS}"
     -DCMAKE_SKIP_RPATH=ON
     -DCMAKE_INSTALL_PREFIX=/usr
     -DCMAKE_INSTALL_LIBDIR=lib
     -Wno-dev
   )
-
-  local _amdgpu_targets=${AMDGPU_TARGETS:-"gfx906;gfx1010;gfx1030;gfx1031;gfx1100;gfx1101;gfx1102;gfx1151;gfx1200;gfx1201"}
-  _cmake_options+=(-DCMAKE_HIP_ARCHITECTURES="${_amdgpu_targets}")
 
   _cmake_options+=(
     -DGGML_ALL_WARNINGS=OFF
@@ -86,30 +79,26 @@ build() {
     -DGGML_BUILD_TESTS=OFF
     -DGGML_BUILD_EXAMPLES=OFF
     -DGGML_CPU=OFF
+    -DGGML_OPENMP=OFF
   )
 
   _cmake_options+=(
     -DGGML_NATIVE=OFF
     -DGGML_LTO=ON
-    -DGGML_HIP=ON
-    -DGGML_HIP_GRAPHS=ON
-    -DHIP_PLATFORM=amd
-    -DGGML_CUDA_FA_QUANTS=all
   )
 
-  if [[ -n "$GGML_HIP_BUILD_EXTRA_ARGS" ]]; then
-    msg2 "Applied custom CMake build args: $GGML_HIP_BUILD_EXTRA_ARGS"
-    _cmake_options+=($GGML_HIP_BUILD_EXTRA_ARGS)
+  if [[ -n "$GGML_BUILD_EXTRA_ARGS" ]]; then
+    msg2 "Applied custom CMake build args: $GGML_BUILD_EXTRA_ARGS"
+    _cmake_options+=($GGML_BUILD_EXTRA_ARGS)
   fi
 
   cmake "${_cmake_options[@]}"
 
-  cmake --build build --target ggml-hip
+  cmake --build build
 }
 
 package() {
-    for lib in build/bin/*; do
-        install -Dm644 $lib "${pkgdir}/usr/lib/ggml/backends/$(basename $lib)"
-    done
-    install -Dm644 llama.cpp/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  DESTDIR="${pkgdir}" cmake --install build
+
+  install -Dm644 llama.cpp/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }
