@@ -1,12 +1,16 @@
+[__config__]
+keyfile = "/tmp/nvchecker/keys.toml"
+
 ["llama.cpp"]
-source = "git"
-git = "https://github.com/ggml-org/llama.cpp.git"
-include_regex = "b\\d+"
+source = "github"
+github = "ggml-org/llama.cpp"
+use_latest_release = true
+include_prereleases = true
 
 ["llama.cpp-semver"]
-source = "git"
-git = "https://github.com/ggml-org/llama.cpp.git"
-include_regex = "v\\d+\\.\\d+\\.\\d+"
+source = "github"
+github = "ggml-org/llama.cpp"
+use_latest_release = true
 
 ["stable-diffusion.cpp"]
 source = "git"
@@ -14,9 +18,9 @@ git = "https://github.com/leejet/stable-diffusion.cpp.git"
 include_regex = "master-\\d+-[0-9a-f]+"
 
 [ggml]
-source = "git"
-git = "https://github.com/ggml-org/ggml.git"
-include_regex = "v\\d+\\.\\d+\\.\\d+"
+source = "github"
+github = "ggml-org/ggml"
+use_latest_release = true
 
 ["sdcpp-webui"]
 source = "git"
